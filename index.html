@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkFlex website rebuild — full strategy</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #0D1B2A;
+  --navy-mid: #1C3147;
+  --navy-light: #243A52;
+  --teal: #0DA8A3;
+  --teal-light: #E0F5F4;
+  --teal-mid: #7DD4D1;
+  --amber: #F5A623;
+  --amber-light: #FEF3DC;
+  --red: #E0483C;
+  --red-light: #FDECEA;
+  --green: #1A9E6E;
+  --green-light: #D6F2E8;
+  --gray-50: #F7F8FA;
+  --gray-100: #EDEEF1;
+  --gray-200: #D4D7DE;
+  --gray-400: #8C95A4;
+  --gray-600: #4A5568;
+  --gray-700: #374151;
+  --gray-800: #1E2A38;
+  --white: #FFFFFF;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+  --mono: 'SF Mono', 'Fira Code', monospace;
+}
+
+body { font-family: var(--font); background: var(--gray-50); color: var(--gray-800); }
+
+/* TOPBAR */
+.topbar {
+  background: var(--navy); padding: 0 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; height: 50px;
+}
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+.brand-name { font-size: 14px; font-weight: 600; color: var(--white); }
+.brand-sep { color: #3D566E; margin: 0 5px; }
+.brand-doc { font-size: 13px; color: #6A8BA8; }
+
+.nav-pills { display: flex; gap: 3px; }
+.npill {
+  font-size: 12px; font-weight: 500; padding: 4px 11px;
+  border-radius: 20px; border: none; background: transparent;
+  color: #6A8BA8; cursor: pointer; transition: all .13s; white-space: nowrap;
+}
+.npill:hover { color: var(--white); background: #1C3147; }
+.npill.active { color: var(--navy); background: var(--white); }
+.npill.section-head { color: #3D566E; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; cursor: default; padding: 4px 8px; }
+
+/* FOOTBAR */
+.footbar {
+  background: var(--white); border-top: 1px solid var(--gray-200);
+  padding: 0 28px; height: 50px; position: sticky; bottom: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.slide-label { font-size: 12px; color: var(--gray-400); }
+.foot-nav { display: flex; gap: 8px; }
+.fnav-btn {
+  font-size: 12px; font-weight: 500; padding: 5px 14px;
+  border: 1px solid var(--gray-200); border-radius: 6px;
+  background: var(--white); color: var(--gray-600); cursor: pointer; transition: all .12s;
+}
+.fnav-btn:hover:not(:disabled) { border-color: var(--gray-400); color: var(--navy); }
+.fnav-btn:disabled { opacity: .3; cursor: default; }
+.fnav-btn.primary { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.fnav-btn.primary:hover:not(:disabled) { background: var(--navy-mid); }
+
+/* SLIDES */
+.slides { min-height: calc(100vh - 100px); }
+.slide { display: none; }
+.slide.active { display: block; }
+
+/* COVER — dark */
+.cover {
+  background: var(--navy);
+  min-height: calc(100vh - 100px);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 60px 56px;
+}
+.section-divider {
+  background: var(--navy);
+  padding: 48px 56px 40px;
+  border-bottom: 1px solid var(--navy-mid);
+}
+.cover-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--teal-mid); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 10px;
+}
+.cover-eyebrow::before { content: ''; display: block; width: 28px; height: 1px; background: var(--teal-mid); }
+.cover-title {
+  font-size: 46px; font-weight: 700; color: var(--white);
+  line-height: 1.1; letter-spacing: -.025em; max-width: 620px; margin-bottom: 22px;
+}
+.cover-title em { color: var(--teal); font-style: normal; }
+.cover-sub { font-size: 15px; color: #6A8BA8; max-width: 500px; line-height: 1.75; margin-bottom: 44px; }
+.cover-meta { display: flex; gap: 28px; }
+.cmi-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #3D566E; margin-bottom: 4px; }
+.cmi-value { font-size: 14px; color: var(--white); font-weight: 500; }
+
+/* SECTION LABEL */
+.section-label-bar {
+  background: var(--navy-mid);
+  padding: 10px 56px;
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--teal-mid);
+  display: flex; align-items: center; gap: 10px;
+}
+.section-label-bar::before { content: ''; display: block; width: 20px; height: 1px; background: var(--teal-mid); }
+
+/* CONTENT */
+.content { max-width: 820px; margin: 0 auto; padding: 48px 32px; }
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 8px;
+}
+.slide-h { font-size: 30px; font-weight: 700; color: var(--navy); letter-spacing: -.02em; margin-bottom: 8px; line-height: 1.15; }
+.slide-sub { font-size: 14px; color: var(--gray-400); margin-bottom: 32px; line-height: 1.65; max-width: 640px; }
+
+/* CARDS */
+.card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 12px; padding: 18px 20px; }
+.card-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 7px; }
+.card-h { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+.card-b { font-size: 13px; color: var(--gray-600); line-height: 1.65; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.divider { height: 1px; background: var(--gray-100); margin: 24px 0; }
+
+/* VERDICT BANNER */
+.verdict {
+  background: var(--navy); border-radius: 12px; padding: 24px 28px;
+  display: flex; gap: 18px; align-items: flex-start; margin-bottom: 0;
+}
+.verdict-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--teal-mid); margin-bottom: 5px; }
+.verdict-h { font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 6px; line-height: 1.2; }
+.verdict-b { font-size: 13px; color: #6A8BA8; line-height: 1.7; }
+
+/* RISK TABLE */
+.risk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.risk-side { background: var(--red-light); border: 1px solid #F0B8B4; border-radius: 10px; padding: 14px 16px; }
+.reality-side { background: var(--green-light); border: 1px solid #9DD9C0; border-radius: 10px; padding: 14px 16px; }
+.rs-label { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 5px; }
+.rs-label.risk { color: #9B3028; }
+.rs-label.real { color: #0F6647; }
+.rs-text { font-size: 13px; line-height: 1.6; color: var(--gray-700); }
+
+/* QUOTE */
+.quote-box {
+  border-left: 3px solid var(--teal); padding: 12px 18px;
+  background: var(--white); border-radius: 0 10px 10px 0; margin: 20px 0;
+}
+.quote-text { font-size: 14px; color: var(--navy); line-height: 1.7; font-style: italic; margin-bottom: 5px; }
+.quote-attr { font-size: 11px; color: var(--gray-400); font-weight: 600; }
+
+/* POC BOX */
+.poc-box {
+  background: var(--teal-light); border: 1.5px solid var(--teal-mid);
+  border-radius: 12px; padding: 24px 28px; margin-bottom: 14px;
+}
+.poc-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0A706C; margin-bottom: 7px; }
+.poc-h { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.poc-b { font-size: 13px; color: var(--gray-600); line-height: 1.7; }
+.poc-list { list-style: none; margin-top: 14px; }
+.poc-list li {
+  display: flex; gap: 9px; font-size: 13px; color: var(--gray-700);
+  padding: 5px 0; border-bottom: 1px solid rgba(13,168,163,.15); line-height: 1.5;
+}
+.poc-list li:last-child { border-bottom: none; }
+.poc-list li::before { content: '✓'; color: var(--teal); font-weight: 700; flex-shrink: 0; }
+
+/* COMMITMENTS */
+.commit-item {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 18px 0; border-bottom: 1px solid var(--gray-100);
+}
+.commit-item:last-child { border-bottom: none; }
+.commit-num {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--navy);
+  color: var(--white); display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+}
+.commit-h { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 3px; }
+.commit-b { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+.commit-opts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.opt-pill {
+  font-size: 12px; font-weight: 500; padding: 4px 12px;
+  border-radius: 20px; border: 1px solid var(--gray-200);
+  background: var(--gray-50); color: var(--gray-700);
+  display: flex; align-items: center; gap: 5px;
+}
+.opt-pill .opt-icon { font-size: 11px; }
+
+/* NOT GRID */
+.not-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.not-card { border-radius: 12px; padding: 16px 18px; border: 1px solid; }
+.not-card.no { background: var(--red-light); border-color: #F0B8B4; }
+.not-card.yes { background: var(--green-light); border-color: #9DD9C0; }
+.not-icon { font-size: 18px; margin-bottom: 8px; }
+.not-label { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 5px; }
+.not-label.no { color: #9B3028; }
+.not-label.yes { color: #0F6647; }
+.not-h { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 3px; }
+.not-b { font-size: 12px; color: var(--gray-600); line-height: 1.6; }
+
+/* VIBE WARNING */
+.vibe-box {
+  background: #FFF8E6; border: 1.5px solid #F0CC80;
+  border-radius: 12px; padding: 18px 22px; margin-bottom: 16px;
+}
+.vibe-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8A6200; margin-bottom: 6px; }
+.vibe-h { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+.vibe-b { font-size: 13px; color: var(--gray-600); line-height: 1.65; }
+
+/* TECH SLIDES */
+.badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; margin-bottom: 8px; }
+.badge-teal { background: var(--teal-light); color: #0A706C; }
+.badge-amber { background: var(--amber-light); color: #A06712; }
+.badge-green { background: var(--green-light); color: #0F6647; }
+.badge-red { background: var(--red-light); color: #9B3028; }
+.badge-gray { background: var(--gray-100); color: var(--gray-600); }
+
+/* INFRA DIAGRAM */
+.infra-flow { display: flex; flex-direction: column; align-items: center; }
+.infra-node {
+  display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+  border-radius: 10px; width: 100%; max-width: 400px; border: 1px solid;
+}
+.infra-node.c-purple { background: #EEEDFB; border-color: #B4AEE8; }
+.infra-node.c-teal { background: var(--teal-light); border-color: #88CFCC; }
+.infra-node.c-navy { background: #EEF2F6; border-color: var(--gray-200); }
+.infra-node.c-amber { background: var(--amber-light); border-color: #F0CC80; }
+.infra-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.ic-purple { background: #6355C7; color: white; }
+.ic-teal { background: var(--teal); color: white; }
+.ic-navy { background: var(--navy-mid); color: white; }
+.ic-amber { background: var(--amber); color: white; }
+.infra-nt { font-size: 13px; font-weight: 600; color: var(--navy); }
+.infra-ns { font-size: 11px; color: var(--gray-400); }
+.infra-arrow { font-size: 11px; color: var(--gray-400); padding: 5px 0; display: flex; align-items: center; gap: 6px; }
+.infra-arrow::before { content: ''; display: block; width: 1px; height: 14px; background: var(--gray-200); }
+.infra-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 400px; }
+
+/* TEAM */
+.team-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 12px; padding: 16px 18px; margin-bottom: 8px; }
+.team-card.featured { border-color: var(--teal); border-width: 2px; }
+.team-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.av-p { background: #EEEDFB; color: #6355C7; }
+.av-t { background: var(--teal-light); color: #0A706C; }
+.av-a { background: var(--amber-light); color: #A06712; }
+.team-name { font-size: 14px; font-weight: 600; color: var(--navy); }
+.team-type { font-size: 11px; color: var(--gray-400); }
+.owns-list { list-style: none; }
+.owns-list li { font-size: 12px; color: var(--gray-600); padding: 2px 0 2px 14px; position: relative; line-height: 1.5; }
+.owns-list li::before { content: '→'; position: absolute; left: 0; color: var(--gray-400); }
+
+/* PHASES */
+.phase-item { display: flex; gap: 14px; }
+.phase-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 36px; }
+.phase-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.pd-teal { background: var(--teal); color: white; }
+.pd-navy { background: var(--navy-mid); color: white; }
+.pd-amber { background: var(--amber); color: white; }
+.pd-gray { background: var(--gray-200); color: var(--gray-600); }
+.pd-green { background: var(--green); color: white; }
+.phase-line { width: 2px; flex: 1; background: var(--gray-200); margin: 3px 0; min-height: 20px; }
+.phase-content { flex: 1; padding-bottom: 22px; }
+.phase-title { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 2px; }
+.phase-owner { font-size: 11px; color: var(--gray-400); margin-bottom: 4px; }
+.phase-desc { font-size: 12px; color: var(--gray-600); line-height: 1.6; }
+.phase-tag { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 20px; }
+.pt-teal { background: var(--teal-light); color: #0A706C; }
+.pt-amber { background: var(--amber-light); color: #A06712; }
+.pt-green { background: var(--green-light); color: #0F6647; }
+
+/* WEBFLOW BAR */
+.webflow-bar { background: #FFF8E6; border: 1px solid #F0CC80; border-radius: 10px; padding: 11px 15px; font-size: 13px; color: #7A5010; margin-bottom: 14px; display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+
+/* DOCS */
+.master-file { background: var(--navy); border-radius: 12px; padding: 18px 22px; margin-bottom: 18px; display: flex; gap: 14px; }
+.master-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--teal); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.master-label { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--teal); margin-bottom: 4px; }
+.master-title { font-size: 15px; font-weight: 600; color: white; margin-bottom: 4px; }
+.master-body { font-size: 12px; color: #6A8BA8; line-height: 1.65; }
+.skill-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.skill-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 10px; padding: 12px 14px; }
+.skill-num { font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--teal); margin-bottom: 5px; }
+.skill-title { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 2px; }
+.skill-desc { font-size: 11px; color: var(--gray-400); line-height: 1.5; }
+.skill-card.add-more { background: var(--gray-50); border-style: dashed; }
+
+/* EDUCATION */
+.concept-row { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--gray-100); align-items: flex-start; }
+.concept-row:last-child { border-bottom: none; }
+.concept-icon { width: 30px; height: 30px; border-radius: 7px; background: var(--gray-100); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.concept-title { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 2px; }
+.concept-desc { font-size: 12px; color: var(--gray-600); line-height: 1.6; }
+code { font-family: var(--mono); font-size: 11px; background: var(--gray-100); padding: 1px 5px; border-radius: 4px; color: #6355C7; }
+.not-needed { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.pill { font-size: 11px; color: var(--gray-600); background: var(--gray-100); border-radius: 20px; padding: 3px 10px; }
+
+/* GOAL */
+.goal-row { margin-bottom: 16px; }
+.goal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.goal-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+.goal-verdict { font-size: 11px; font-weight: 600; }
+.bar-track { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; }
+.bar-green { background: var(--green); }
+.bar-amber { background: var(--amber); }
+.bar-red { background: var(--red); }
+.goal-note { font-size: 12px; color: var(--gray-400); margin-top: 4px; line-height: 1.5; }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+.compare-card { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--gray-200); }
+.compare-card.new { border-color: var(--teal); }
+.compare-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--gray-400); margin-bottom: 8px; }
+.compare-label.new { color: var(--teal); }
+.compare-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray-600); padding: 4px 0; border-bottom: 1px solid var(--gray-100); }
+.compare-row:last-child { border-bottom: none; }
+.compare-row span:last-child { font-weight: 500; color: var(--navy); }
+.compare-row.good span:last-child { color: var(--green); }
+.verdict-banner { background: var(--green-light); border: 1px solid #8ED9C0; border-radius: 12px; padding: 16px 18px; margin-top: 4px; }
+.verdict-banner-title { font-size: 13px; font-weight: 600; color: #0F6647; margin-bottom: 3px; }
+.verdict-banner-body { font-size: 13px; color: var(--gray-600); line-height: 1.65; }
+
+@media (max-width: 640px) {
+  .cover, .section-divider { padding: 36px 20px; }
+  .cover-title { font-size: 30px; }
+  .content { padding: 32px 18px; }
+  .slide-h { font-size: 22px; }
+  .grid2, .grid3, .not-grid, .compare-grid, .skill-grid { grid-template-columns: 1fr; }
+  .topbar { padding: 0 14px; }
+  .nav-pills { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">WorkFlex</span>
+    <span class="brand-sep">/</span>
+    <span class="brand-doc">Website rebuild strategy</span>
+  </div>
+  <div class="nav-pills">
+    <button class="npill active" onclick="show(0)">Intro</button>
+    <button class="npill" onclick="show(1)">In favour</button>
+    <button class="npill" onclick="show(2)">Risks</button>
+    <button class="npill" onclick="show(3)">Proposal</button>
+    <button class="npill" onclick="show(4)">Commitments</button>
+    <button class="npill section-head">—</button>
+    <button class="npill" onclick="show(5)">Infrastructure</button>
+    <button class="npill" onclick="show(6)">CLAUDE.md</button>
+    <button class="npill" onclick="show(7)">Docs</button>
+    <button class="npill" onclick="show(8)">Team</button>
+    <button class="npill" onclick="show(9)">Education</button>
+    <button class="npill" onclick="show(10)">Phases</button>
+    <button class="npill" onclick="show(11)">Goal</button>
+  </div>
+</nav>
+
+<main class="slides">
+
+<!-- ══════════════════════════════════
+     PART 1 — PATRICK BRIEF
+     ══════════════════════════════════ -->
+
+<!-- 0: COVER -->
+<section class="slide active" id="s0">
+  <div class="cover">
+    <div class="cover-eyebrow">Website rebuild · June 2026</div>
+    <h1 class="cover-title">We want to do this.<br>Let's do it <em>right.</em></h1>
+    <p class="cover-sub">We're fully aligned on moving to an AI-built website. This brief covers our position, the risks of rushing, what we're proposing, and what we need from you.</p>
+    <div class="cover-meta">
+      <div><div class="cmi-label">Prepared by</div><div class="cmi-value">Līva & Sandra</div></div>
+      <div><div class="cmi-label">Date</div><div class="cmi-value">June 2026</div></div>
+      <div><div class="cmi-label">Part 1</div><div class="cmi-value">Decision brief</div></div>
+      <div><div class="cmi-label">Part 2</div><div class="cmi-value">Technical approach</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 1: IN FAVOUR -->
+<section class="slide" id="s1">
+  <div class="content">
+    <p class="eyebrow">Our position</p>
+    <h2 class="slide-h">We are fully in favour of this direction.</h2>
+    <p class="slide-sub">The only question is how we sequence it so we don't damage what we have while we build what we want.</p>
+
+    <div class="grid3" style="margin-bottom: 24px;">
+      <div class="card">
+        <div class="card-label">Speed</div>
+        <div class="card-h">No more agency queue</div>
+        <div class="card-b">New landing page: 2–3 weeks today. With this setup, once built: 1–2 days. Copy changes: same day.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Independence</div>
+        <div class="card-h">Marketing owns the website</div>
+        <div class="card-b">We build and deploy pages without depending on external developers or engineering tickets.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Direction</div>
+        <div class="card-h">Where the industry is going</div>
+        <div class="card-b">Claude Code + GitHub + Vercel + Astro is already proven by AI-native companies including DesktopCommander.</div>
+      </div>
+    </div>
+
+    <div class="quote-box">
+      <div class="quote-text">"Setting things up from scratch will take time — it's definitely not a 1-week question. But once they're up and running, we have the freedom to change things on the website quickly and easily."</div>
+      <div class="quote-attr">Steffen Jacobs, Head of Technology</div>
+    </div>
+
+    <div class="verdict">
+      <div>
+        <div class="verdict-label">Bottom line</div>
+        <div class="verdict-h">We believe in this. We just need to do it in the right order.</div>
+        <div class="verdict-b">Rushing the setup creates two problems instead of solving one — a broken new site and a damaged current one. The grace period isn't resistance to change. It's what makes the change stick.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2: RISKS -->
+<section class="slide" id="s2">
+  <div class="content">
+    <p class="eyebrow">What can go wrong</p>
+    <h2 class="slide-h">The risks of getting the sequence wrong</h2>
+    <p class="slide-sub">These aren't hypothetical — they're the predictable failure modes of moving too fast without the right setup.</p>
+
+    <div class="vibe-box">
+      <div class="vibe-label">⚠️ The core trap</div>
+      <div class="vibe-h">Vibecoding a website that looks great but doesn't function</div>
+      <div class="vibe-b">AI can generate a beautiful-looking website in hours. But without the right infrastructure — correct routing, SEO metadata, multilingual setup, clean code architecture — it's a facade. It looks right in the browser. It fails silently in Google, in HubSpot, and in production.</div>
+    </div>
+
+    <div style="margin-bottom: 6px;">
+      <div class="risk-row">
+        <div class="risk-side">
+          <div class="rs-label risk">Risk</div>
+          <div class="rs-text">Something breaks on the live site. Sandra can't fix it. The agency doesn't own this stack. A borrowed product developer will always have product as their priority.</div>
+        </div>
+        <div class="reality-side">
+          <div class="rs-label real">With the right setup</div>
+          <div class="rs-text">Technical owner on retainer reviews every change before it goes live and has a 4-hour SLA for production issues.</div>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-side">
+          <div class="rs-label risk">Risk</div>
+          <div class="rs-text">SEO rankings drop during a pipeline-growth quarter. We lose the traffic we have while the new site isn't yet working properly.</div>
+        </div>
+        <div class="reality-side">
+          <div class="rs-label real">With the right setup</div>
+          <div class="rs-text">Webflow keeps running and SEO is protected. We switch only when the new site is fully proven on staging.</div>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-side">
+          <div class="rs-label risk">Risk</div>
+          <div class="rs-text">Claude Code doesn't know our URL structure, German terminology, HubSpot forms, or SEO rules. It invents its own — and output is inconsistent and hard to correct.</div>
+        </div>
+        <div class="reality-side">
+          <div class="rs-label real">With the right setup</div>
+          <div class="rs-text">A knowledge base (CLAUDE.md) encodes all WorkFlex rules once. Every Claude session starts from the same foundation.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-box">
+      <div class="quote-text">"Our website is very complex — Screaming Frog hit its 500-page crawl limit and still hadn't finished. For a site like ours, the risk of switching without a technical owner is higher than the benefit."</div>
+      <div class="quote-attr">Sandra Winkler, after independent research</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3: PROPOSAL -->
+<section class="slide" id="s3">
+  <div class="content">
+    <p class="eyebrow">What we propose</p>
+    <h2 class="slide-h">Two tracks, running in parallel.</h2>
+    <p class="slide-sub">Webflow stays live and protected. The AI-built site is developed properly alongside it — and goes live only when it's ready.</p>
+
+    <div class="not-grid">
+      <div class="not-card no">
+        <div class="not-icon">🚫</div>
+        <div class="not-label no">We are not saying</div>
+        <div class="not-h">Delay this indefinitely</div>
+        <div class="not-b">We want to move. This isn't protecting the status quo.</div>
+      </div>
+      <div class="not-card yes">
+        <div class="not-icon">✅</div>
+        <div class="not-label yes">We are saying</div>
+        <div class="not-h">Build it right from day one</div>
+        <div class="not-b">Speed without foundation creates more problems than it solves.</div>
+      </div>
+      <div class="not-card no">
+        <div class="not-icon">🚫</div>
+        <div class="not-label no">We are not saying</div>
+        <div class="not-h">Keep using the agency forever</div>
+        <div class="not-b">The whole point is to end the agency dependency. We're committed to that.</div>
+      </div>
+      <div class="not-card yes">
+        <div class="not-icon">✅</div>
+        <div class="not-label yes">Meanwhile in Webflow</div>
+        <div class="not-h">We improve now</div>
+        <div class="not-b">Homepage copy, logos, images, storytelling — quick wins we can ship while the new site is being built.</div>
+      </div>
+    </div>
+
+    <div class="poc-box">
+      <div class="poc-label">The parallel track</div>
+      <div class="poc-h">Proof of concept — AI-built site on staging</div>
+      <div class="poc-b">The new site is built on a private staging URL. It only replaces workflex.com when all of the following are true:</div>
+      <ul class="poc-list">
+        <li>Technical owner in place and architecture set up correctly</li>
+        <li>Knowledge base (CLAUDE.md) built — site structure, DE/EN rules, SEO, HubSpot</li>
+        <li>Component library built from Figma design system</li>
+        <li>All content ported and validated on staging</li>
+        <li>Sandra can build and deploy a page independently</li>
+        <li>Full SEO, redirect, and form audit passed</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4: COMMITMENTS -->
+<section class="slide" id="s4">
+  <div class="content">
+    <p class="eyebrow">What we need</p>
+    <h2 class="slide-h">Three commitments to move forward.</h2>
+    <p class="slide-sub">We've kept this as lean as possible. These are the minimum requirements to do this safely.</p>
+
+    <div class="card">
+      <div class="commit-item">
+        <div class="commit-num">1</div>
+        <div>
+          <div class="commit-h">A technical owner — AI-native, responsible for architecture and production</div>
+          <div class="commit-b">Owns the setup, reviews all Claude Code output before it goes live, and is the person who fixes things when they break. Without this role, we cannot proceed safely.</div>
+          <div class="commit-opts">
+            <div class="opt-pill"><span class="opt-icon">🏢</span> Steffen assigns someone from the tech team</div>
+            <div class="opt-pill"><span class="opt-icon">🧑‍💻</span> We hire a freelancer on retainer</div>
+          </div>
+        </div>
+      </div>
+      <div class="commit-item">
+        <div class="commit-num">2</div>
+        <div>
+          <div class="commit-h">A design decision — how do we want WorkFlex to look?</div>
+          <div class="commit-b">The component library needs a defined visual system first: colours, typography, spacing, image styles. This is also a strategic question about WorkFlex's brand identity.</div>
+          <div class="commit-opts">
+            <div class="opt-pill"><span class="opt-icon">🎨</span> Hire a designer — define WorkFlex's visual identity properly, like Primote did</div>
+            <div class="opt-pill"><span class="opt-icon">🤖</span> Let Claude suggest the design — faster, but risks an AI-generated look</div>
+          </div>
+        </div>
+      </div>
+      <div class="commit-item">
+        <div class="commit-num">3</div>
+        <div>
+          <div class="commit-h">A grace period — Webflow stays live while we build the proof of concept</div>
+          <div class="commit-b">Pipeline generation is our primary company goal right now. We cannot afford a website that is down, broken, or unverified while we are actively generating leads. The grace period protects pipeline. We switch when the new site is proven — not on an arbitrary date.</div>
+          <div class="commit-opts">
+            <div class="opt-pill"><span class="opt-icon">📅</span> Length determined by when the PoC checklist is fully validated</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════
+     PART 2 — TECHNICAL APPROACH
+     ══════════════════════════════════ -->
+
+<!-- 5: INFRASTRUCTURE -->
+<section class="slide" id="s5">
+  <div class="section-label-bar">Part 2 — Technical approach</div>
+  <div class="content">
+    <p class="eyebrow">Infrastructure</p>
+    <h2 class="slide-h">The four-layer setup</h2>
+    <p class="slide-sub">How Claude Code, GitHub, Vercel, Astro, and Sanity work together to replace the Webflow agency dependency.</p>
+
+    <div class="card" style="margin-bottom: 14px;">
+      <div class="infra-flow">
+        <div class="infra-node c-navy" style="max-width:400px">
+          <div class="infra-icon ic-navy">👤</div>
+          <div><div class="infra-nt">You / marketing manager</div><div class="infra-ns">Writes a plain-language brief</div></div>
+        </div>
+        <div class="infra-arrow">brief sent to Claude Code</div>
+        <div class="infra-node c-purple" style="max-width:400px">
+          <div class="infra-icon ic-purple">⚡</div>
+          <div><div class="infra-nt">Claude Code</div><div class="infra-ns">AI coding agent — reads CLAUDE.md, writes and edits files</div></div>
+        </div>
+        <div class="infra-arrow">commits change to a branch</div>
+        <div class="infra-node c-teal" style="max-width:400px">
+          <div class="infra-icon ic-teal">🔀</div>
+          <div><div class="infra-nt">GitHub</div><div class="infra-ns">Version control — every version saved, instant rollback</div></div>
+        </div>
+        <div class="infra-arrow">auto-deploys to preview, then live</div>
+        <div class="infra-node c-amber" style="max-width:400px">
+          <div class="infra-icon ic-amber">▲</div>
+          <div><div class="infra-nt">Vercel</div><div class="infra-ns">Hosting — preview URLs per branch, CDN worldwide</div></div>
+        </div>
+        <div class="infra-arrow">serves the site built with</div>
+        <div class="infra-bottom">
+          <div class="infra-node c-teal">
+            <div class="infra-icon ic-teal">🚀</div>
+            <div><div class="infra-nt">Astro</div><div class="infra-ns">Fast, SEO-ready framework</div></div>
+          </div>
+          <div class="infra-node c-amber">
+            <div class="infra-icon ic-amber">📝</div>
+            <div><div class="infra-nt">Sanity CMS</div><div class="infra-ns">Content editing — no code needed</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label">Safety rule</div>
+        <div class="card-h">Nothing goes live without a preview</div>
+        <div class="card-b">Every Claude Code change gets a Vercel preview URL. You review it before approving. workflex.com is never touched until you say so.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">If something breaks</div>
+        <div class="card-h">GitHub is the safety net</div>
+        <div class="card-b">Every version is stored. Rolling back to the last working state takes under 2 minutes. Nothing is permanently lost.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6: CLAUDE.md SCHEMA -->
+<section class="slide" id="s6">
+  <div class="section-label-bar">Part 2 — Technical approach</div>
+  <div class="content">
+    <p class="eyebrow">Knowledge base</p>
+    <h2 class="slide-h">What CLAUDE.md looks like — and why it matters</h2>
+    <p class="slide-sub">This single file is what makes Claude Code produce consistent, WorkFlex-specific output instead of generic AI guesses. Every session starts by reading it.</p>
+
+    <div style="background:var(--navy); border-radius:12px; padding:24px 28px; font-family:var(--mono); font-size:12px; line-height:1.8; color:#8EA5BC; margin-bottom:16px; overflow-x:auto;">
+      <div style="color:#6A8BA8; margin-bottom:16px; font-family:var(--font); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;">CLAUDE.md — schema overview (illustrative)</div>
+
+      <div style="color:#3D6E8A; margin-bottom:4px"># ── SECTION 1: PROJECT IDENTITY ──────────────────</div>
+      <div style="color:#5A8FAA">What WorkFlex is, who it's for, primary conversion goal</div>
+      <div style="color:#5A8FAA">Product lines: Business Travel · Assignments · Workations · SOS</div>
+      <div style="color:#5A8FAA">Target audience: HR managers, Global Mobility teams, DACH / UK / Nordics</div>
+      <br>
+      <div style="color:#3D6E8A; margin-bottom:4px"># ── SECTION 2: FULL SITE ARCHITECTURE ────────────</div>
+      <div style="color:#5A8FAA">Product pages: /business-travel, /assignments, /workations, /workflex-sos ...</div>
+      <div style="color:#5A8FAA">Solution pages: /solutions/a1-certificate, /solutions/posted-worker-notification ...</div>
+      <div style="color:#5A8FAA">CMS pages: /resources/[slug], /hr-glossary/[term], /country-guides/[slug] ...</div>
+      <div style="color:#5A8FAA">Utility pages: /pricing, /booking/book-a-demo, /contact-us ...</div>
+      <div style="color:var(--amber); font-size:11px; margin-top:4px">→ Rule: never create a route that conflicts with an existing one</div>
+      <br>
+      <div style="color:#3D6E8A; margin-bottom:4px"># ── SECTION 3: MULTILINGUAL RULES ────────────────</div>
+      <div style="color:#5A8FAA">Default: English (no prefix) — workflex.com/business-travel</div>
+      <div style="color:#5A8FAA">German: /de/ prefix — workflex.com/de/dienstreisen</div>
+      <div style="color:#5A8FAA">URL translation table: /business-travel → /de/dienstreisen ...</div>
+      <div style="color:#5A8FAA">hreflang rules for every page pair</div>
+      <div style="color:var(--amber); font-size:11px; margin-top:4px">→ Rule: never auto-translate — flag missing DE pages instead</div>
+      <br>
+      <div style="color:#3D6E8A; margin-bottom:4px"># ── SECTION 4: THIRD-PARTY INTEGRATIONS ──────────</div>
+      <div style="color:#5A8FAA">HubSpot portal ID, tracking script, UTM parameters to preserve</div>
+      <div style="color:#5A8FAA">LinkedIn Insight Tag, Google Tag Manager container ID</div>
+      <div style="color:#5A8FAA">Calendly embed on /booking/book-a-demo</div>
+      <div style="color:var(--amber); font-size:11px; margin-top:4px">→ Rule: never remove or modify form embed code without explicit instruction</div>
+      <br>
+      <div style="color:#3D6E8A; margin-bottom:4px"># ── SECTION 5: SEO NON-NEGOTIABLES ───────────────</div>
+      <div style="color:#5A8FAA">Meta title format, max lengths, canonical tag rules</div>
+      <div style="color:#5A8FAA">Schema markup requirements per page type</div>
+      <div style="color:#5A8FAA">Sitemap and robots.txt rules</div>
+      <br>
+      <div style="color:#3D6E8A; margin-bottom:4px"># ── SECTION 6: GIT & DEPLOYMENT RULES ────────────</div>
+      <div style="color:#5A8FAA">Never commit directly to main</div>
+      <div style="color:#5A8FAA">Branch naming: feature/[name], fix/[name]</div>
+      <div style="color:#5A8FAA">Every change requires a Vercel preview URL before merge</div>
+      <br>
+      <div style="color:#3D6E8A; margin-bottom:4px"># ── SECTION 7: SKILL FILE INDEX ──────────────────</div>
+      <div style="color:#5A8FAA">00-design-system.md → read before any component build</div>
+      <div style="color:#5A8FAA">01-multilingual.md → read before any new route</div>
+      <div style="color:#5A8FAA">02-seo-rules.md → read before any page-level work</div>
+      <div style="color:#5A8FAA">03-product-landing-page.md → read before product pages</div>
+      <div style="color:#5A8FAA">04-cms-content.md → read before blog / guides / glossary</div>
+      <div style="color:#5A8FAA">05-german-copy.md → read before any German content</div>
+      <div style="color:#5A8FAA">06-hubspot-forms.md → read before touching any form</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label">Why this matters</div>
+        <div class="card-b">Without CLAUDE.md, every session starts from zero. Claude invents URL structures, ignores hreflang, guesses German terminology, and breaks HubSpot integrations. With it, every session — by anyone on the team — starts from the same shared foundation.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">This is the first thing we build</div>
+        <div class="card-b">Before any page is generated, CLAUDE.md has to exist. Getting it right is Phase 0 — and the most important work before maternity leave. A bad CLAUDE.md is harder to fix than no website at all.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7: DOCS -->
+<section class="slide" id="s7">
+  <div class="content">
+    <p class="eyebrow">Knowledge system</p>
+    <h2 class="slide-h">Documentation that makes Claude consistent</h2>
+    <p class="slide-sub">Instead of re-explaining WorkFlex every session, we build a knowledge base Claude reads automatically.</p>
+
+    <div class="master-file">
+      <div class="master-icon">📋</div>
+      <div>
+        <div class="master-label">Master file — auto-read every session</div>
+        <div class="master-title">CLAUDE.md</div>
+        <div class="master-body">Lives in the project folder on GitHub. Claude Code reads it at the start of every session — no one has to tell it to. Contains the full site URL map, multilingual EN/DE routing, third-party integrations, git rules, and an index of all skill files. Also the handover document — anyone joining the project gets full context immediately.</div>
+      </div>
+    </div>
+
+    <p style="font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 10px;">Skill files — specialist context loaded on demand</p>
+    <div class="skill-grid">
+      <div class="skill-card"><div class="skill-num">SKILL 00</div><div class="skill-title">Design system</div><div class="skill-desc">Exact hex values, fonts, spacing from Figma. Claude never guesses brand values.</div></div>
+      <div class="skill-card"><div class="skill-num">SKILL 01</div><div class="skill-title">Multilingual rules</div><div class="skill-desc">EN→DE URL table, hreflang patterns, fallback behaviour for every route.</div></div>
+      <div class="skill-card"><div class="skill-num">SKILL 02</div><div class="skill-title">SEO rules</div><div class="skill-desc">Meta title format, schema markup, canonical tags, sitemap rules.</div></div>
+      <div class="skill-card"><div class="skill-num">SKILL 03</div><div class="skill-title">Product landing pages</div><div class="skill-desc">Section order, copy structure for /business-travel, /assignments etc.</div></div>
+      <div class="skill-card"><div class="skill-num">SKILL 04</div><div class="skill-title">CMS content</div><div class="skill-desc">Sanity schema, blog/guide structure, field names, URL patterns.</div></div>
+      <div class="skill-card"><div class="skill-num">SKILL 05</div><div class="skill-title">German copy rules</div><div class="skill-desc">Mitarbeitende, beantragen, Dienstreisen, Fürsorgepflicht — all WorkFlex DE terminology.</div></div>
+      <div class="skill-card"><div class="skill-num">SKILL 06</div><div class="skill-title">HubSpot forms</div><div class="skill-desc">Form embeds, UTM preservation, portal ID, confirmation flows.</div></div>
+      <div class="skill-card add-more"><div class="skill-num">SKILL 07+</div><div class="skill-title" style="color:var(--gray-400)">Add as needed</div><div class="skill-desc">New skills added for each new template or integration over time.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8: TEAM -->
+<section class="slide" id="s8">
+  <div class="content">
+    <p class="eyebrow">People</p>
+    <h2 class="slide-h">Team setup</h2>
+    <p class="slide-sub">Three roles — lean, no full-time developer required in the long run.</p>
+
+    <div class="team-card featured">
+      <div class="team-header">
+        <div class="avatar av-p">TO</div>
+        <div style="flex:1">
+          <div class="team-name">Technical owner</div>
+          <div class="team-type">From Steffen's team OR freelance retainer — 2–3 days/week during build, ~1 day/month after</div>
+        </div>
+        <span class="badge badge-teal">Non-negotiable</span>
+      </div>
+      <ul class="owns-list">
+        <li>Owns site architecture and keeps CLAUDE.md up to date</li>
+        <li>Reviews all Claude Code output before it merges to live</li>
+        <li>Fixes anything that breaks — 4hr SLA for production issues</li>
+        <li>Must be: technically solid + genuinely AI-native</li>
+      </ul>
+    </div>
+
+    <div class="team-card">
+      <div class="team-header">
+        <div class="avatar av-t">MM</div>
+        <div>
+          <div class="team-name">Senior marketing manager</div>
+          <div class="team-type">Full-time — day-to-day website ownership</div>
+        </div>
+      </div>
+      <ul class="owns-list">
+        <li>Briefs Claude Code for new pages using skill files — plain language, no code</li>
+        <li>Edits and publishes content in Sanity — no code needed</li>
+        <li>Reviews Vercel preview URLs before approving any merge</li>
+        <li>Owns post-launch SEO monitoring</li>
+      </ul>
+    </div>
+
+    <div class="team-card">
+      <div class="team-header">
+        <div class="avatar av-a">DE</div>
+        <div>
+          <div class="team-name">Designer</div>
+          <div class="team-type">Project-based — produces Figma design system, then hands off to Claude Code</div>
+        </div>
+      </div>
+      <ul class="owns-list">
+        <li>Defines colour tokens, typography, spacing, component designs</li>
+        <li>Does not write code — output feeds directly into Claude Code</li>
+      </ul>
+    </div>
+
+    <div class="divider"></div>
+    <p class="card-label" style="margin-bottom: 10px;">Escalation model</p>
+    <div class="grid2">
+      <div class="card"><div class="card-label">Marketing manager alone</div><div class="card-b">Blog posts, copy edits, Sanity content updates. No review needed.</div></div>
+      <div class="card"><div class="card-label">Marketing manager builds, TO reviews</div><div class="card-b">New pages via Claude Code. Technical owner reviews code before merge.</div></div>
+      <div class="card"><div class="card-label">Technical owner leads</div><div class="card-b">Architecture changes, redirect logic, anything broken in production.</div></div>
+      <div class="card"><div class="card-label">Estimated maintenance cost</div><div class="card-b">TO retainer: ~€500–800/mo once live. Designer: one-off engagement. Replaces agency fully.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9: EDUCATION -->
+<section class="slide" id="s9">
+  <div class="content">
+    <p class="eyebrow">Onboarding</p>
+    <h2 class="slide-h">Team education plan</h2>
+    <p class="slide-sub">Marketing manager needs working fluency — not developer expertise — before cutover.</p>
+
+    <div class="card" style="margin-bottom: 18px;">
+      <p class="card-label" style="margin-bottom: 12px;">Six concepts to understand</p>
+      <div class="concept-row">
+        <div class="concept-icon">🌿</div>
+        <div><div class="concept-title">What GitHub is</div><div class="concept-desc">Stores every version of the website. Like Google Docs version history for code — if something breaks, you roll back.</div></div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-icon">🔀</div>
+        <div><div class="concept-title">Branches</div><div class="concept-desc">A separate copy of the site for making changes. Nothing on the live site is touched until you choose to merge.</div></div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-icon">⬇️</div>
+        <div><div class="concept-title">git pull</div><div class="concept-desc">Run <code>git pull</code> before starting work. Fetches the latest CLAUDE.md and skill files from GitHub in seconds.</div></div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-icon">👁️</div>
+        <div><div class="concept-title">Vercel preview URLs</div><div class="concept-desc">Every branch gets a temporary URL. Review the change exactly as it will look on the live site before approving.</div></div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-icon">✅</div>
+        <div><div class="concept-title">Pull requests</div><div class="concept-desc">The approval step. TO reviews the code, you review the preview, both approve, then it merges and goes live automatically.</div></div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-icon">💬</div>
+        <div><div class="concept-title">Briefing Claude Code</div><div class="concept-desc">Name the page type, goal, CTA, and reference designs. Claude reads the skill files and handles the rest.</div></div>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-bottom: 14px;">
+      <div class="card"><div class="badge badge-teal">Session 1</div><div class="card-h">Watch it happen</div><div class="card-b">Technical owner walks through the full workflow once. Observe before doing.</div></div>
+      <div class="card"><div class="badge badge-teal">Session 2</div><div class="card-h">Build together</div><div class="card-b">Marketing manager drives, TO co-pilots. Build a real page, not a dummy exercise.</div></div>
+      <div class="card"><div class="badge badge-teal">Session 3</div><div class="card-h">Solo build</div><div class="card-b">Marketing manager builds alone. TO on standby. Pass this → cutover is ready.</div></div>
+    </div>
+
+    <div class="card" style="background:var(--amber-light); border-color:#F0CC80;">
+      <div class="card-h" style="color:#7A5010;">Cutover gate</div>
+      <div class="card-b" style="color:#7A5010;">workflex.com does not switch to the new site until Session 3 passes cleanly. Fluency first, cutover second.</div>
+    </div>
+
+    <div class="divider"></div>
+    <p class="card-label" style="margin-bottom: 8px;">What the marketing manager does NOT need to learn</p>
+    <div class="not-needed">
+      <span class="pill">How Astro works internally</span>
+      <span class="pill">Writing or reading code</span>
+      <span class="pill">Fixing build errors</span>
+      <span class="pill">Managing DNS</span>
+      <span class="pill">Vercel config</span>
+      <span class="pill">Git conflict resolution</span>
+    </div>
+  </div>
+</section>
+
+<!-- 10: PHASES -->
+<section class="slide" id="s10">
+  <div class="content">
+    <p class="eyebrow">Project plan</p>
+    <h2 class="slide-h">Build phases</h2>
+    <p class="slide-sub">Sequential — each phase unlocks the next. Webflow stays live throughout.</p>
+
+    <div class="webflow-bar">⚠️ <span><strong>Webflow remains the live workflex.com throughout all phases.</strong> The new site is built in parallel on staging. Webflow is decommissioned only after cutover — and kept active for 30 days after as a fallback.</span></div>
+
+    <div class="card">
+      <div class="phase-item">
+        <div class="phase-left"><div class="phase-dot pd-teal">0</div><div class="phase-line"></div></div>
+        <div class="phase-content">
+          <div class="phase-title">Foundation</div>
+          <div class="phase-owner">Complete before maternity leave</div>
+          <div class="phase-desc">Full URL crawl and redirect map. SEO baseline from Search Console. Design token extraction. Content categorised into: static pages, CMS content, interactive tools. CLAUDE.md first draft. Technical owner hired and briefed.</div>
+          <span class="phase-tag pt-teal">Most critical pre-leave deliverable</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-left"><div class="phase-dot pd-navy">1</div><div class="phase-line"></div></div>
+        <div class="phase-content">
+          <div class="phase-title">Architecture setup</div>
+          <div class="phase-owner">Technical owner leads</div>
+          <div class="phase-desc">Astro with multilingual routing from day one. GitHub branch protection. Vercel preview deployments. Sanity CMS connected. Redirect config mirrors Phase 0 map. No Claude Code yet.</div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-left"><div class="phase-dot pd-amber">2a</div><div class="phase-line"></div></div>
+        <div class="phase-content">
+          <div class="phase-title">Design system — Figma</div>
+          <div class="phase-owner">Designer · runs in parallel with Phase 1</div>
+          <div class="phase-desc">Designer produces complete visual system: colour tokens, typography, spacing, component designs for key page templates. Direct input for Claude Code in 2b — not a pixel-perfect spec for every page.</div>
+          <span class="phase-tag pt-teal">New design, not Webflow copy-paste</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-left"><div class="phase-dot pd-amber">2b</div><div class="phase-line"></div></div>
+        <div class="phase-content">
+          <div class="phase-title">Component library — Claude Code builds from Figma</div>
+          <div class="phase-owner">Technical owner + marketing manager (education sessions 1 & 2 here)</div>
+          <div class="phase-desc">Hero, feature grid, testimonials, pricing table, CTA, nav, footer. One component per branch, one Vercel preview per review. Phase 2b starts only when 2a is complete.</div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-left"><div class="phase-dot pd-amber">3</div><div class="phase-line"></div></div>
+        <div class="phase-content">
+          <div class="phase-title">Content porting (80%)</div>
+          <div class="phase-owner">Marketing manager + technical owner</div>
+          <div class="phase-desc">Existing copy placed into new Astro templates and Sanity. Design is entirely new — this is a content porting exercise, not a visual migration. CMS content entered into Sanity as a content sprint — no code required.</div>
+          <span class="phase-tag pt-amber">Do not change content during porting — optimise later</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-left"><div class="phase-dot pd-amber">4</div><div class="phase-line"></div></div>
+        <div class="phase-content">
+          <div class="phase-title">Net new content (20%)</div>
+          <div class="phase-owner">Marketing manager · education Session 3 happens here</div>
+          <div class="phase-desc">New pages tied to the rebrand. Starts only once Phase 3 is stable and brand decisions are locked.</div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-left"><div class="phase-dot pd-green">5</div></div>
+        <div class="phase-content" style="padding-bottom:0">
+          <div class="phase-title">QA + cutover</div>
+          <div class="phase-owner">Technical owner + marketing manager</div>
+          <div class="phase-desc">Every URL checked. All redirects tested. hreflang validated. Forms confirmed to HubSpot. Core Web Vitals green. Then: DNS switched, sitemap submitted, daily Search Console monitoring for 2 weeks.</div>
+          <span class="phase-tag pt-green">Gate: Session 3 must pass before cutover begins</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11: GOAL -->
+<section class="slide" id="s11">
+  <div class="content">
+    <p class="eyebrow">Assessment</p>
+    <h2 class="slide-h">Will we achieve the goal?</h2>
+    <p class="slide-sub">Primary goal: speed and independence from a slow Webflow agency.</p>
+
+    <div style="margin-bottom: 24px;">
+      <div class="goal-row">
+        <div class="goal-header"><span class="goal-name">New landing pages</span><span class="goal-verdict" style="color:var(--green)">Yes — hours not weeks</span></div>
+        <div class="bar-track"><div class="bar-fill bar-green" style="width:90%"></div></div>
+        <div class="goal-note">Once component library exists: same-day turnaround. No agency ticket.</div>
+      </div>
+      <div class="goal-row">
+        <div class="goal-header"><span class="goal-name">Copy and content updates</span><span class="goal-verdict" style="color:var(--green)">Yes — fully independent</span></div>
+        <div class="bar-track"><div class="bar-fill bar-green" style="width:95%"></div></div>
+        <div class="goal-note">Sanity for CMS content. Claude Code for structural pages. No external dependency.</div>
+      </div>
+      <div class="goal-row">
+        <div class="goal-header"><span class="goal-name">Campaign landing pages</span><span class="goal-verdict" style="color:var(--green)">Yes — same day</span></div>
+        <div class="bar-track"><div class="bar-fill bar-green" style="width:85%"></div></div>
+        <div class="goal-note">Brief → Vercel preview → TO approval → live same day.</div>
+      </div>
+      <div class="goal-row">
+        <div class="goal-header"><span class="goal-name">Complex new functionality</span><span class="goal-verdict" style="color:var(--amber)">Partially — still takes time</span></div>
+        <div class="bar-track"><div class="bar-fill bar-amber" style="width:55%"></div></div>
+        <div class="goal-note">New interactive tools and major restructures still need the technical owner. Claude Code helps but doesn't eliminate complexity.</div>
+      </div>
+      <div class="goal-row">
+        <div class="goal-header"><span class="goal-name">Build phase (first months)</span><span class="goal-verdict" style="color:var(--red)">Slower than today</span></div>
+        <div class="bar-track"><div class="bar-fill bar-red" style="width:20%"></div></div>
+        <div class="goal-note">Foundation doesn't exist yet. Investment period — speed comes after the setup is complete.</div>
+      </div>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-card">
+        <div class="compare-label">Webflow agency today</div>
+        <div class="compare-row"><span>New landing page</span><span>2–3 weeks</span></div>
+        <div class="compare-row"><span>Copy change</span><span>3–5 days</span></div>
+        <div class="compare-row"><span>New component</span><span>2–3 weeks</span></div>
+        <div class="compare-row"><span>Something breaks</span><span>Agency fixes it</span></div>
+      </div>
+      <div class="compare-card new">
+        <div class="compare-label new">New setup — once built</div>
+        <div class="compare-row good"><span>New landing page</span><span>1–2 days</span></div>
+        <div class="compare-row good"><span>Copy change</span><span>Same day</span></div>
+        <div class="compare-row good"><span>New component</span><span>3–5 days</span></div>
+        <div class="compare-row"><span>Something breaks</span><span>You fix it</span></div>
+      </div>
+    </div>
+
+    <div class="verdict-banner">
+      <div class="verdict-banner-title">Yes — with the right sequencing</div>
+      <div class="verdict-banner-body">The setup delivers on the goal, but only after the foundation is built and Sandra is fluent in the workflow. The biggest risk is cutting over before that's true. Getting the technical owner in place and completing Phase 0 are the two most important things to do first.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footbar">
+  <span class="slide-label" id="counter">1 / 11</span>
+  <div class="foot-nav">
+    <button class="fnav-btn" id="prev" onclick="prev()" disabled>← Back</button>
+    <button class="fnav-btn primary" id="next" onclick="next()">Next →</button>
+  </div>
+</footer>
+
+<script>
+const total = 12;
+let cur = 0;
+const titles = ['Intro','In favour','Risks','Proposal','Commitments','Infrastructure','CLAUDE.md','Documentation','Team setup','Education','Build phases','Goal assessment'];
+
+function show(n) {
+  document.querySelectorAll('.slide').forEach((s,i) => s.classList.toggle('active', i===n));
+  document.querySelectorAll('.npill:not(.section-head)').forEach((b,i) => b.classList.toggle('active', i===n));
+  cur = n;
+  document.getElementById('counter').textContent = titles[n] + ' · ' + (n+1) + ' / ' + total;
+  document.getElementById('prev').disabled = n===0;
+  const nb = document.getElementById('next');
+  nb.disabled = n===total-1;
+  nb.textContent = n===total-1 ? 'End' : 'Next →';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function next() { if(cur < total-1) show(cur+1); }
+function prev() { if(cur > 0) show(cur-1); }
+document.addEventListener('keydown', e => { if(e.key==='ArrowRight') next(); if(e.key==='ArrowLeft') prev(); });
+</script>
+</body>
+</html>
